@@ -1,0 +1,22 @@
+.print-only {
+  display: none;
+}
+
+@media print {
+  .no-print,
+  .admin-inputs,
+  .admin-analytics {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  body {
+    background: #ffffff;
+  }
+  .qr-poster {
+    border: 2px solid #0f172a !important;
+    margin: 32px auto;
+    max-width: 460px;
+  }
+}
