@@ -1,6 +1,5 @@
 import { useMemo, useRef, useState } from "react";
 import { QRCodeCanvas } from "qrcode.react";
-import { getWebhookUrl, setWebhookUrl } from "../services/storage";
 
 interface Props {
   productName: string;
@@ -18,7 +17,6 @@ function getDefaultBaseUrl(): string {
 
 export function QrGeneratorPanel({ productName, onProductNameChange }: Props) {
   const [baseUrl, setBaseUrl] = useState(getDefaultBaseUrl);
-  const [webhook, setWebhook] = useState(getWebhookUrl);
   const [copied, setCopied] = useState(false);
   const qrRef = useRef<HTMLDivElement>(null);
 
@@ -47,10 +45,6 @@ export function QrGeneratorPanel({ productName, onProductNameChange }: Props) {
     await navigator.clipboard.writeText(targetUrl);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
-  };
-
-  const saveWebhook = () => {
-    setWebhookUrl(webhook);
   };
 
   return (
@@ -83,28 +77,6 @@ export function QrGeneratorPanel({ productName, onProductNameChange }: Props) {
               Replace YOUR-USERNAME with your GitHub Pages URL before printing.
             </p>
           )}
-        </div>
-
-        <div>
-          <label className="block text-sm font-semibold mb-1">
-            Central Webhook / Google Apps Script URL (Optional)
-          </label>
-          <div className="flex gap-2">
-            <input
-              type="url"
-              value={webhook}
-              onChange={(e) => setWebhook(e.target.value)}
-              placeholder="https://script.google.com/macros/s/.../exec"
-              className="flex-1 border border-slate-200 rounded-xl p-2.5 text-sm"
-            />
-            <button
-              type="button"
-              onClick={saveWebhook}
-              className="px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold"
-            >
-              Save
-            </button>
-          </div>
         </div>
 
         <div className="flex flex-wrap gap-2 pt-1">

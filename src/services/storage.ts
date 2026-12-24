@@ -1,7 +1,6 @@
 import { FeedbackEntry } from "../types/feedback";
 
 const STORAGE_KEY = "product_feedback_entries_v2";
-const WEBHOOK_KEY = "product_feedback_webhook_url";
 
 const SAMPLE_DATA: FeedbackEntry[] = [
   {
@@ -43,26 +42,6 @@ export function saveFeedback(entry: FeedbackEntry): FeedbackEntry[] {
 
 export function clearFeedback(): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
-}
-
-export function getWebhookUrl(): string {
-  return localStorage.getItem(WEBHOOK_KEY) ?? "";
-}
-
-export function setWebhookUrl(url: string): void {
-  localStorage.setItem(WEBHOOK_KEY, url.trim());
-}
-
-export async function postToWebhook(entry: FeedbackEntry): Promise<void> {
-  const url = getWebhookUrl();
-  if (!url || !/^https?:\/\//i.test(url)) return;
-
-  await fetch(url, {
-    method: "POST",
-    mode: "no-cors", // Works with Google Apps Script web apps
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(entry),
-  });
 }
 
 export function exportFeedbackCsv(entries: FeedbackEntry[]): void {

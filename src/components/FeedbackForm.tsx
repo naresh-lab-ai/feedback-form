@@ -4,9 +4,10 @@ import { FEEDBACK_TAGS, FeedbackEntry } from "../types/feedback";
 interface Props {
   productName: string;
   onSubmit: (entry: FeedbackEntry) => Promise<void>;
+  submissionError: string;
 }
 
-export function FeedbackForm({ productName, onSubmit }: Props) {
+export function FeedbackForm({ productName, onSubmit, submissionError }: Props) {
   const [rating, setRating] = useState(0);
   const [nps, setNps] = useState<number | null>(null);
   const [tags, setTags] = useState<string[]>([]);
@@ -135,7 +136,11 @@ export function FeedbackForm({ productName, onSubmit }: Props) {
         />
       </div>
 
-      {error && <p className="text-sm text-red-600 mb-3">{error}</p>}
+      {(error || submissionError) && (
+        <p role="alert" className="text-sm text-red-600 mb-3">
+          {error || submissionError}
+        </p>
+      )}
 
       <button
         type="submit"
