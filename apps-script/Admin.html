@@ -1,0 +1,119 @@
+<!doctype html>
+<html>
+  <head>
+    <base target="_top">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+      :root { color-scheme: light; font-family: Arial, sans-serif; color: #0f172a; }
+      body { margin: 0; padding: 24px; background: #f1f5f9; }
+      main { max-width: 1100px; margin: auto; }
+      header, .toolbar, .cards { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+      h1 { margin: 0; font-size: 24px; }
+      .toolbar { margin: 20px 0 14px; }
+      button { border: 0; border-radius: 8px; padding: 10px 15px; background: #2563eb; color: white; font-weight: 700; cursor: pointer; }
+      button:disabled { opacity: .6; cursor: wait; }
+      .cards { justify-content: stretch; margin-bottom: 16px; }
+      .card, .table-wrap { background: white; border: 1px solid #e2e8f0; border-radius: 12px; }
+      .card { flex: 1; padding: 16px; }
+      .label { color: #64748b; font-size: 13px; }
+      .value { margin-top: 6px; font-size: 24px; font-weight: 700; }
+      .table-wrap { overflow: auto; }
+      table { width: 100%; border-collapse: collapse; min-width: 850px; text-align: left; font-size: 14px; }
+      th, td { padding: 12px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+      th { color: #64748b; font-size: 12px; }
+      .status { color: #64748b; }
+      .error { color: #b91c1c; }
+      .empty { padding: 28px; text-align: center; color: #64748b; }
+      @media (max-width: 600px) {
+        body { padding: 14px; }
+        header, .toolbar { align-items: flex-start; }
+        .cards { flex-direction: column; align-items: stretch; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Feedback Dashboard</h1>
+      </header>
+      <div class="toolbar">
+        <span id="status" class="status" role="status">Loading responses…</span>
+        <button id="refresh" type="button" onclick="loadResponses()">Refresh</button>
+      </div>
+      <section class="cards" aria-label="Feedback summary">
+        <div class="card"><div class="label">Total responses</div><div id="total" class="value">—</div></div>
+        <div class="card"><div class="label">Average rating</div><div id="rating" class="value">—</div></div>
+        <div class="card"><div class="label">Average NPS score</div><div id="nps" class="value">—</div></div>
+      </section>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th><th>Product</th><th>Rating</th><th>NPS</th>
+              <th>Tags</th><th>Comment</th><th>Name</th><th>Email</th>
+            </tr>
+          </thead>
+          <tbody id="responses"></tbody>
+        </table>
+        <div id="empty" class="empty" hidden>No feedback responses yet.</div>
+      </div>
+    </main>
+    <script>
+      const columns = ["date", "product", "rating", "nps", "tags", "comment", "name", "email"];
+
+      function setStatus(message, isError = false) {
+        const status = document.getElementById("status");
+        status.textContent = message;
+        status.className = isError ? "status error" : "status";
+      }
+
+      function cell(value) {
+        const td = document.createElement("td");
+        td.textContent = value || "—";
+        return td;
+      }
+
+      function renderResponses(rows) {
+        const body = document.getElementById("responses");
+        body.replaceChildren();
+        rows.forEach((row) => {
+          const tr = document.createElement("tr");
+          columns.forEach((column) => tr.appendChild(cell(row[column])));
+          body.appendChild(tr);
+        });
+
+        const count = rows.length;
+        const ratingValues = rows.map((row) => Number(row.rating)).filter(Number.isFinite);
+        const npsValues = rows.map((row) => Number(row.nps)).filter(Number.isFinite);
+        const average = (values) => values.length
+          ? (values.reduce((sum, value) => sum + value, 0) / values.length).toFixed(1)
+          : "—";
+
+        document.getElementById("total").textContent = String(count);
+        document.getElementById("rating").textContent = average(ratingValues);
+        document.getElementById("nps").textContent = average(npsValues);
+        document.getElementById("empty").hidden = count !== 0;
+        document.querySelector("table").hidden = count === 0;
+      }
+
+      function loadResponses() {
+        const button = document.getElementById("refresh");
+        button.disabled = true;
+        setStatus("Loading responses…");
+        google.script.run
+          .withSuccessHandler((rows) => {
+            renderResponses(rows);
+            setStatus(`${rows.length} response${rows.length === 1 ? "" : "s"} loaded.`);
+            button.disabled = false;
+          })
+          .withFailureHandler((error) => {
+            setStatus(error.message || "Unable to load responses.", true);
+            button.disabled = false;
+          })
+          .getResponses();
+      }
+
+      loadResponses();
+    </script>
+  </body>
+</html>
